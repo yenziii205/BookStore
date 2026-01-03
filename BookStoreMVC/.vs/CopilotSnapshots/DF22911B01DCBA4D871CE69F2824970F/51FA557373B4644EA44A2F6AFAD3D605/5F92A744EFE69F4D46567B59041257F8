@@ -1,0 +1,151 @@
+﻿using BookStoreMVC.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient; // Dùng thư viện mới nhất
+
+namespace BookStoreMVC.Controllers
+{
+    public class AdminController : Controller
+    {
+        private readonly IConfiguration _configuration;
+
+        public AdminController(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        // 1. TRANG DASHBOARD (Vừa xem thống kê, vừa xem danh sách)
+        public IActionResult Index()
+        {
+            // Kiểm tra đăng nhập (Bảo mật)
+            if (HttpContext.Session.GetString("Role") != "Admin")
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            List<Book> books = new List<Book>();
+            string connectionString = _configuration.GetConnectionString("BookStoreDB") ?? "";
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+                string query = "SELECT * FROM Books ORDER BY BookId DESC";
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            books.Add(new Book
+                            {
+                                Id = (int)reader["BookId"],
+                                Title = reader["Title"]?.ToString(),
+                                Author = reader["Author"]?.ToString(),
+                                Price = reader["Price"] != DBNull.Value ? Convert.ToDecimal(reader["Price"]) : 0,
+                                Image = reader["Image"]?.ToString(),
+                                Category = reader["Category"]?.ToString(),
+                                Description = reader["Description"]?.ToString()
+                            });
+                        }
+                    }
+                }
+            }
+            return View(books);
+        }
+
+        // 2. XÓA SÁCH
+        public IActionResult Delete(int id)
+        {
+            string connectionString = _configuration.GetConnectionString("BookStoreDB") ?? "";
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+                string query = "DELETE FROM Books WHERE BookId = @id";
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@id", id);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            return RedirectToAction("Index");
+        }
+
+        // 3. THÊM SÁCH (Xử lý từ Modal)
+        [HttpPost]
+        public IActionResult Create(Book book)
+        {
+            string connectionString = _configuration.GetConnectionString("BookStoreDB") ?? "";
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+                string query = @"INSERT INTO Books (Title, Author, Price, Image, Category, Description) 
+                                 VALUES (@Title, @Author, @Price, @Image, @Category, @Description)";
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Title", book.Title ?? "");
+                    cmd.Parameters.AddWithValue("@Author", book.Author ?? "");
+                    cmd.Parameters.AddWithValue("@Price", book.Price);
+                    cmd.Parameters.AddWithValue("@Image", string.IsNullOrEmpty(book.Image) ? "https://via.placeholder.com/300" : book.Image);
+                    cmd.Parameters.AddWithValue("@Category", book.Category ?? "Khác");
+                    cmd.Parameters.AddWithValue("@Description", book.Description ?? "");
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            return RedirectToAction("Index");
+        }
+
+        // 4. SỬA SÁCH (Chuyển sang trang riêng)
+        [HttpGet]
+        public IActionResult Edit(int id)
+        {
+            Book book = new Book();
+            string connectionString = _configuration.GetConnectionString("BookStoreDB") ?? "";
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+                string query = "SELECT * FROM Books WHERE BookId = @id";
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@id", id);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            book.Id = (int)reader["BookId"];
+                            book.Title = reader["Title"].ToString();
+                            book.Author = reader["Author"].ToString();
+                            book.Price = Convert.ToDecimal(reader["Price"]);
+                            book.Image = reader["Image"].ToString();
+                            book.Category = reader["Category"].ToString();
+                            book.Description = reader["Description"].ToString();
+                        }
+                        else return NotFound();
+                    }
+                }
+            }
+            return View(book);
+        }
+
+        [HttpPost]
+        public IActionResult Edit(Book book)
+        {
+            string connectionString = _configuration.GetConnectionString("BookStoreDB") ?? "";
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+                string query = @"UPDATE Books SET Title=@Title, Author=@Author, Price=@Price, Image=@Image, Category=@Category, Description=@Description WHERE BookId=@Id";
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Id", book.Id);
+                    cmd.Parameters.AddWithValue("@Title", book.Title ?? "");
+                    cmd.Parameters.AddWithValue("@Author", book.Author ?? "");
+                    cmd.Parameters.AddWithValue("@Price", book.Price);
+                    cmd.Parameters.AddWithValue("@Image", book.Image ?? "");
+                    cmd.Parameters.AddWithValue("@Category", book.Category ?? "");
+                    cmd.Parameters.AddWithValue("@Description", book.Description ?? "");
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            return RedirectToAction("Index");
+        }
+    }
+}

@@ -1,0 +1,185 @@
+﻿@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ Hàng | BookStore</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f8fafc; padding: 40px; margin: 0; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        h1 { margin-top: 0; color: #1e293b; border-bottom: 2px solid #f1f5f9; padding-bottom: 20px; display: flex; align-items: center; gap: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { text-align: left; color: #64748b; padding: 15px; border-bottom: 2px solid #e2e8f0; font-size: 0.9rem; text-transform: uppercase; }
+        td { padding: 15px; border-bottom: 1px solid #f1f5f9; color: #334155; vertical-align: middle; }
+        .btn-del { color: #ef4444; cursor: pointer; font-size: 1.2rem; transition: 0.2s; }
+        .btn-del:hover { transform: scale(1.2); }
+        .total-area { text-align: right; margin-top: 30px; font-size: 1.6rem; font-weight: bold; color: #1e293b; }
+        .actions { display: flex; justify-content: space-between; margin-top: 40px; }
+        .btn { padding: 14px 28px; border-radius: 10px; text-decoration: none; font-weight: bold; transition: 0.3s; cursor: pointer; border: none; font-size: 1rem; }
+        .btn-back { background: #f1f5f9; color: #475569; }
+        .btn-back:hover { background: #e2e8f0; }
+        .btn-checkout { background: #2563eb; color: white; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2); }
+        .btn-checkout:hover { background: #1d4ed8; transform: translateY(-2px); }
+        input[type="number"] { padding: 5px; border: 1px solid #cbd5e1; border-radius: 5px; outline: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-shopping-cart" style="color: #2563eb;"></i> Giỏ Hàng Của Bạn</h1>
+        <table id="cart-table">
+            <thead>
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th>Đơn giá</th>
+                    <th style="text-align: center;">Số lượng</th>
+                    <th>Thành tiền</th>
+                    <th style="text-align: center;">Xóa</th>
+                </tr>
+            </thead>
+            <tbody id="cart-body">
+                </tbody>
+        </table>
+        
+        <div class="total-area">
+            Tổng thanh toán: <span id="cart-total" style="color: #2563eb;">0 ₫</span>
+        </div>
+
+        <div class="actions">
+            <a href="/" class="btn btn-back"><i class="fas fa-arrow-left"></i> Tiếp tục mua sắm</a>
+            <button onclick="checkout()" class="btn btn-checkout">Xác nhận thanh toán <i class="fas fa-check-circle"></i></button>
+        </div>
+    </div>
+
+    <script>
+        // 1. LẤY DỮ LIỆU TỪ LOCALSTORAGE
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        const tbody = document.getElementById('cart-body');
+
+        // Hàm định dạng tiền tệ VNĐ
+        function formatVND(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        // 2. HÀM HIỂN THỊ GIỎ HÀNG
+        function renderCart() {
+            tbody.innerHTML = '';
+            let total = 0;
+            
+            if(cart.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:50px; color: #94a3b8;"><h3>Giỏ hàng của bạn đang trống</h3><p>Hãy quay lại trang chủ để chọn những cuốn sách yêu thích nhé!</p></td></tr>';
+                document.getElementById('cart-total').innerText = '0 ₫';
+                return;
+            }
+
+            cart.forEach((item, index) => {
+                let rowTotal = item.price * item.quantity;
+                total += rowTotal;
+                tbody.innerHTML += `
+                    <tr>
+                        <td>
+                            <div style="display:flex; align-items:center; gap:15px;">
+                                <img src="${item.image}" style="width:55px; height:80px; object-fit:cover; border-radius:6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);" onerror="this.src='https://via.placeholder.com/55x80?text=No+Image'">
+                                <div>
+                                    <div style="font-weight: bold; font-size: 1rem; color: #1e293b;">${item.title}</div>
+                                    <div style="font-size: 0.8rem; color: #64748b;">ID: #${item.id}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-weight: 500;">${formatVND(item.price)}</td>
+                        <td style="text-align: center;">
+                            <input type="number" value="${item.quantity}" min="1" style="width:60px; text-align:center;" 
+                                   onchange="updateQty(${index}, this.value)">
+                        </td>
+                        <td style="color:#2563eb; font-weight:bold">${formatVND(rowTotal)}</td>
+                        <td style="text-align: center;">
+                            <i class="fas fa-trash-alt btn-del" onclick="removeItem(${index})"></i>
+                        </td>
+                    </tr>
+                `;
+            });
+            document.getElementById('cart-total').innerText = formatVND(total);
+            
+            // Cập nhật lại số lượng trên icon giỏ hàng (nếu trang web có badge)
+            localStorage.setItem('cartCount', cart.reduce((sum, item) => sum + item.quantity, 0));
+        }
+
+        // 3. HÀM CẬP NHẬT SỐ LƯỢNG
+        function updateQty(index, newQty) {
+            newQty = parseInt(newQty);
+            if(isNaN(newQty) || newQty < 1) newQty = 1;
+            
+            cart[index].quantity = newQty;
+            saveAndRefresh();
+        }
+
+        // 4. HÀM XÓA SẢN PHẨM
+        function removeItem(index) {
+            if(confirm("Bạn muốn xóa sản phẩm này khỏi giỏ hàng?")) {
+                cart.splice(index, 1);
+                saveAndRefresh();
+            }
+        }
+
+        function saveAndRefresh() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+            // Gửi sự kiện để các tab khác (như Home) cập nhật số lượng badge
+            window.dispatchEvent(new Event('storage'));
+        }
+
+        // 5. HÀM THANH TOÁN (KẾT NỐI SERVER)
+        function checkout() {
+            if (cart.length === 0) {
+                alert("Giỏ hàng rỗng, vui lòng thêm sản phẩm trước khi thanh toán!");
+                return;
+            }
+
+            // Kiểm tra trạng thái đăng nhập (Giả định bạn lưu Username vào Session/LocalStorage)
+            // Nếu dùng Session C# thì Server sẽ tự kiểm tra, nhưng check ở đây để UI mượt hơn
+            
+            if (!confirm("Xác nhận đặt hàng và trừ số lượng trong kho?")) return;
+
+            // Chuẩn bị dữ liệu JSON gửi đi
+            let dataToSend = cart.map(item => ({
+                Id: item.id, 
+                Quantity: item.quantity
+            }));
+
+            // Loading state
+            const btn = document.querySelector('.btn-checkout');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xử lý...';
+            btn.disabled = true;
+
+            fetch('/Cart/ProcessCheckout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dataToSend)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert("🥳 CHÚC MỪNG!\n" + data.message);
+                    localStorage.removeItem('cart');
+                    localStorage.setItem('cartCount', 0);
+                    window.location.href = "/"; // Quay về trang chủ
+                } else {
+                    alert("⚠️ THÔNG BÁO:\n" + data.message);
+                    btn.innerHTML = 'Xác nhận thanh toán <i class="fas fa-check-circle"></i>';
+                    btn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert("Lỗi kết nối máy chủ! Vui lòng thử lại sau.");
+                btn.innerHTML = 'Xác nhận thanh toán <i class="fas fa-check-circle"></i>';
+                btn.disabled = false;
+            });
+        }
+
+        // Khởi tạo lần đầu
+        renderCart();
+    </script>
+</body>
+</html>

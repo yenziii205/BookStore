@@ -1,0 +1,128 @@
+﻿@model BookStoreMVC.Models.User
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Hồ Sơ Của Tôi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+
+        .profile-card {
+            background: white;
+            width: 400px;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .avatar {
+            width: 100px;
+            height: 100px;
+            background: #e0f2fe;
+            color: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto 20px;
+        }
+
+        h2 {
+            margin: 0;
+            color: #1e293b;
+        }
+
+        .role-badge {
+            background: #f59e0b;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .info-row {
+            text-align: left;
+            margin-top: 30px;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 20px;
+        }
+
+        .info-item {
+            margin-bottom: 15px;
+        }
+
+        .label {
+            font-size: 0.9rem;
+            color: #64748b;
+            font-weight: 600;
+            display: block;
+        }
+
+        .value {
+            font-size: 1.1rem;
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .btn-home {
+            display: block;
+            margin-top: 30px;
+            text-decoration: none;
+            background: #3b82f6;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+            .btn-home:hover {
+                background: #1d4ed8;
+            }
+
+        .btn-logout {
+            display: block;
+            margin-top: 15px;
+            color: #ef4444;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-card">
+        <div class="avatar"><i class="fas fa-user"></i></div>
+        <h2>@Model.FullName</h2>
+        <div class="role-badge">@Model.Role</div>
+
+        <div class="info-row">
+            <div class="info-item">
+                <span class="label">Tên đăng nhập</span>
+                <span class="value">@Model.Username</span>
+            </div>
+            <div class="info-item">
+                <span class="label">Email</span>
+                <span class="value">@(string.IsNullOrEmpty(Model.Email) ? "Chưa cập nhật" : Model.Email)</span>
+            </div>
+        </div>
+
+        <a href="/" class="btn-home"><i class="fas fa-arrow-left"></i> Về Trang Chủ</a>
+        <a href="/Account/Logout" class="btn-logout">Đăng xuất</a>
+    </div>
+</body>
+</html>

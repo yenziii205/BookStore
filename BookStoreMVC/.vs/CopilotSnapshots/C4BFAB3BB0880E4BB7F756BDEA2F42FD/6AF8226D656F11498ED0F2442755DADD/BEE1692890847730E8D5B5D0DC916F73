@@ -1,0 +1,57 @@
+﻿var builder = WebApplication.CreateBuilder(args);
+
+// --- 1. THÊM CÁC DỊCH VỤ (SERVICES) ---
+
+// Thêm dịch vụ MVC
+builder.Services.AddControllersWithViews();
+
+// Thêm dịch vụ Razor Pages (nếu cần dùng song song)
+builder.Services.AddRazorPages();
+
+// QUAN TRỌNG: Đăng ký HttpContextAccessor 
+// (Để dùng được @inject IHttpContextAccessor trong View Index.cshtml)
+builder.Services.AddHttpContextAccessor();
+
+// QUAN TRỌNG: Thêm dịch vụ Session để lưu đăng nhập
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); // Phiên đăng nhập tồn tại 30 phút
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+var app = builder.Build();
+
+// --- 2. CẤU HÌNH PIPELINE (MIDDLEWARE) ---
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+
+// Cho phép dùng file tĩnh (CSS, JS, Ảnh trong wwwroot)
+app.UseStaticFiles();
+
+app.UseRouting();
+
+// QUAN TRỌNG: Kích hoạt Session (Phải đặt trước UseAuthorization)
+app.UseSession();
+
+app.UseAuthorization();
+
+app.MapStaticAssets();
+
+// Định tuyến cho MVC Controller (Ưu tiên chạy cái này)
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}")
+    .WithStaticAssets();
+
+// Định tuyến cho Razor Pages (nếu có)
+app.MapRazorPages();
+
+app.Run();

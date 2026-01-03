@@ -1,0 +1,80 @@
+﻿using BookStoreMVC.Models;
+using Microsoft.AspNetCore.Mvc;
+using System.Data.SqlClient;
+
+namespace BookStoreMVC.Controllers
+{
+    public class AccountController : Controller
+    {
+        private readonly IConfiguration _configuration;
+        public AccountController(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        [HttpGet]
+        public IActionResult Login()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult Login(string username, string password)
+        {
+            string connectionString = _configuration.GetConnectionString("BookStoreDB") ?? "";
+
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                conn.Open();
+                // Tìm user khớp cả tên và mật khẩu
+                string query = "SELECT * FROM Users WHERE Username = @u AND Password = @p";
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    cmd.Parameters.AddWithValue("@u", username);
+                    cmd.Parameters.AddWithValue("@p", password);
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            // Đăng nhập thành công! Lưu thông tin vào Session
+                            HttpContext.Session.SetString("Username", reader["Username"].ToString());
+                            HttpContext.Session.SetString("Role", reader["Role"].ToString());
+                            HttpContext.Session.SetString("FullName", reader["FullName"].ToString());
+
+                            // Nếu là Admin -> Vào trang Admin
+                            if (reader["Role"].ToString() == "Admin")
+                            {
+                                return RedirectToAction("Index", "Admin");
+                            }
+
+                            // Nếu là Khách -> Về trang chủ
+                            return RedirectToAction("Index", "Home");
+                        }
+                    }
+                }
+            }
+
+            // Nếu chạy đến đây nghĩa là sai tài khoản/mật khẩu
+            ViewBag.Error = "Tài khoản hoặc mật khẩu không đúng!";
+            return View();
+        }
+
+        [HttpPost]
+        public IActionResult DemoLogin()
+        {
+            // Set demo user session values so logout works server-side
+            HttpContext.Session.SetString("Username", "sano_demo");
+            HttpContext.Session.SetString("Role", "User");
+            HttpContext.Session.SetString("FullName", "Khách hàng demo Sano");
+
+            return RedirectToAction("Index", "Home");
+        }
+
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear(); // Xóa sạch phiên đăng nhập
+            return RedirectToAction("Index", "Home"); // Quay về trang chủ
+        }
+    }
+}

@@ -1,0 +1,632 @@
+﻿@model BookStoreMVC.Models.Book
+@{
+    Layout = null;
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+    var relatedBooks = ViewBag.RelatedBooks as List<BookStoreMVC.Models.Book>;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@Model.Title | Chi Tiết Sản Phẩm</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* --- 1. CẤU HÌNH GIAO DIỆN HIỆN ĐẠI --- */
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --dark: #0f172a;
+            --secondary: #64748b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --bg: #f8fafc;
+            --radius: 12px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 25px -3px rgba(0,0,0,0.1);
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* HEADER */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .cart-btn {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.4rem;
+            color: var(--secondary);
+            transition: 0.3s;
+        }
+
+            .cart-btn:hover {
+                color: var(--primary);
+                transform: scale(1.1);
+            }
+
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -8px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 50%;
+            font-weight: bold;
+            border: 2px solid white;
+        }
+
+        /* LAYOUT CHI TIẾT */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .breadcrumb {
+            margin: 25px 0;
+            color: var(--secondary);
+            font-size: 0.95rem;
+        }
+
+            .breadcrumb a {
+                text-decoration: none;
+                color: var(--primary);
+                font-weight: 600;
+            }
+
+            .breadcrumb span {
+                color: var(--dark);
+            }
+
+        .product-wrapper {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+            padding: 40px;
+            display: flex;
+            gap: 50px;
+            margin-bottom: 60px;
+        }
+
+        .product-left {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .product-img {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 15px;
+            box-shadow: var(--shadow-lg);
+            object-fit: cover;
+            transition: 0.3s;
+        }
+
+            .product-img:hover {
+                transform: scale(1.02);
+            }
+
+        .product-right {
+            flex: 1.3;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-category {
+            background: #e0f2fe;
+            color: var(--primary);
+            padding: 6px 16px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: inline-block;
+            width: fit-content;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .book-title {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin: 0 0 10px;
+            line-height: 1.2;
+            color: var(--dark);
+        }
+
+        .book-meta {
+            color: var(--secondary);
+            font-size: 1rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 20px;
+            width: 100%;
+        }
+
+            .book-meta span {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+        .book-price {
+            font-size: 2.2rem;
+            color: var(--danger);
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .book-desc {
+            color: #475569;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            font-size: 1rem;
+            text-align: justify;
+        }
+
+        /* Action Buttons */
+        .action-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: auto;
+        }
+
+        .qty-box {
+            display: flex;
+            align-items: center;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 50px;
+        }
+
+        .qty-btn {
+            background: white;
+            border: none;
+            width: 45px;
+            height: 100%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: 0.2s;
+            color: var(--secondary);
+        }
+
+            .qty-btn:hover {
+                background: #f1f5f9;
+                color: var(--primary);
+            }
+
+        .qty-input {
+            width: 50px;
+            height: 100%;
+            border: none;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            outline: none;
+            color: var(--dark);
+        }
+
+        .btn-buy {
+            flex: 1;
+            height: 50px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+            .btn-buy:hover {
+                background: var(--primary-hover);
+                transform: translateY(-2px);
+                box-shadow: 0 6px 15px rgba(37, 99, 235, 0.4);
+            }
+
+        .btn-love {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 1.5rem;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .btn-love:hover {
+                border-color: var(--danger);
+                color: #fca5a5;
+                transform: scale(1.05);
+            }
+
+            .btn-love.active {
+                border-color: var(--danger);
+                background: #fef2f2;
+                color: var(--danger);
+            }
+
+        /* RELATED PRODUCTS */
+        .related-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 25px;
+            padding-left: 15px;
+            border-left: 6px solid var(--primary);
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 25px;
+        }
+
+        .card-sm {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            border: 1px solid transparent;
+            transition: 0.3s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            box-shadow: var(--shadow-sm);
+        }
+
+            .card-sm:hover {
+                transform: translateY(-8px);
+                border-color: #bfdbfe;
+                box-shadow: var(--shadow-lg);
+            }
+
+            .card-sm img {
+                width: 100%;
+                height: 260px;
+                object-fit: cover;
+                border-radius: 10px;
+                margin-bottom: 15px;
+            }
+
+            .card-sm h4 {
+                margin: 0 0 5px;
+                font-size: 1.1rem;
+                font-weight: 700;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                color: var(--dark);
+            }
+
+            .card-sm .price {
+                color: var(--danger);
+                font-weight: 800;
+                font-size: 1.1rem;
+            }
+
+        /* TOAST & MODAL */
+        #toast {
+            visibility: hidden;
+            min-width: 300px;
+            background-color: #1e293b;
+            color: #fff;
+            text-align: left;
+            border-radius: 12px;
+            padding: 16px 20px;
+            position: fixed;
+            z-index: 3000;
+            left: 50%;
+            bottom: 30px;
+            transform: translateX(-50%);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            opacity: 0;
+            transition: all 0.4s;
+            border-left: 5px solid var(--success);
+        }
+
+            #toast.show {
+                visibility: visible;
+                opacity: 1;
+                bottom: 50px;
+            }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15vh auto;
+            padding: 40px;
+            width: 400px;
+            border-radius: 20px;
+            text-align: center;
+            animation: zoomIn 0.3s ease;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        @@keyframes zoomIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .product-wrapper {
+                flex-direction: column;
+                padding: 20px;
+            }
+
+            .product-img {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="navbar">
+            <a href="/" class="logo"><i class="fas fa-book-open"></i> BookStore</a>
+            <div class="nav-actions">
+                <a href="/" style="text-decoration:none; color:var(--primary); font-weight:700; display:flex; align-items:center; gap:5px;">
+                    <i class="fas fa-arrow-left"></i> Trang chủ
+                </a>
+                <div class="cart-btn" onclick="window.location.href='/'">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="cart-count" id="cart-count">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="breadcrumb">
+            <a href="/">Trang chủ</a> / <span>@Model.Title</span>
+        </div>
+
+        <div class="product-wrapper">
+            <div class="product-left">
+                <img src="@Model.Image" class="product-img" onerror="this.src='https://via.placeholder.com/400x600?text=No+Image'">
+            </div>
+            <div class="product-right">
+                <span class="book-category">@Model.Category</span>
+                <h1 class="book-title">@Model.Title</h1>
+                <div class="book-meta">
+                    <span><i class="fas fa-pen-nib"></i> Tác giả: <strong>@Model.Author</strong></span>
+                    <span><i class="fas fa-box-open"></i> Tình trạng: <strong style="color:var(--success)">Còn hàng</strong></span>
+                </div>
+                <div class="book-price">@String.Format(culture, "{0:c0}", Model.Price)</div>
+
+                <div class="book-desc">
+                    <strong>Giới thiệu nội dung:</strong><br>
+                    @(string.IsNullOrEmpty(Model.Description) ? "Đang cập nhật..." : Model.Description)
+                </div>
+
+                <div class="action-area">
+                    <div class="qty-box">
+                        <button class="qty-btn" onclick="changeQty(-1)"><i class="fas fa-minus"></i></button>
+                        <input type="number" id="qty-input" class="qty-input" value="1" readonly>
+                        <button class="qty-btn" onclick="changeQty(1)"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <button class="btn-buy" onclick="addToCartDetail(@Model.Id)">
+                        <i class="fas fa-cart-plus"></i> Thêm vào giỏ hàng
+                    </button>
+                    <button class="btn-love" onclick="toggleWishlist(@Model.Id)" id="btn-wishlist">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 80px; margin-bottom: 80px;">
+            <h2 class="related-title">Có thể bạn cũng thích</h2>
+            <div class="grid-4">
+                @if (relatedBooks != null && relatedBooks.Count > 0)
+                {
+                    foreach (var book in relatedBooks)
+                    {
+                        <a href="/Home/Details/@book.Id" class="card-sm">
+                            <img src="@book.Image" onerror="this.src='https://via.placeholder.com/300x400'">
+                            <h4>@book.Title</h4>
+                            <div class="price">@String.Format(culture, "{0:c0}", book.Price)</div>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <p style="color:#94a3b8">Chưa có sản phẩm liên quan.</p>
+                }
+            </div>
+        </div>
+    </main>
+
+    <div id="toast"><i class="fas fa-check-circle" style="color:var(--success); font-size:1.2rem"></i> <span id="toast-msg">Thông báo</span></div>
+
+    <div id="successModal" class="modal">
+        <div class="modal-content">
+            <div style="width:80px; height:80px; background:#dcfce7; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 20px;">
+                <i class="fas fa-check" style="font-size: 2.5rem; color: var(--success);"></i>
+            </div>
+            <h3 style="margin:0 0 10px; color:var(--dark)">Đã thêm vào giỏ!</h3>
+            <p style="color:var(--secondary); margin-bottom:25px;">Sản phẩm đã nằm trong giỏ hàng của bạn.</p>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button onclick="document.getElementById('successModal').style.display='none'" style="padding:12px 25px; border:1px solid #cbd5e1; background:white; border-radius:10px; cursor:pointer; font-weight:600; color:var(--secondary)">Mua tiếp</button>
+                <button onclick="window.location.href='/'" style="padding:12px 25px; background:var(--primary); color:white; border:none; border-radius:10px; cursor:pointer; font-weight:600; box-shadow:0 4px 10px rgba(37,99,235,0.3)">Thanh toán</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIC JS (Chỉ để xử lý Cart & Wishlist LocalStorage) ---
+
+        // 1. Dữ liệu sách hiện tại (để lưu vào LocalStorage)
+        const currentBook = {
+            id: @Model.Id,
+            title: "@Html.Raw(Model.Title)",
+            price: @Model.Price,
+            image: "@Html.Raw(Model.Image)",
+            author: "@Html.Raw(Model.Author)"
+        };
+
+        // 2. Chạy khi tải trang
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartCount();
+            checkWishlistStatus(currentBook.id);
+        });
+
+        // 3. Logic số lượng
+        function changeQty(delta) {
+            const input = document.getElementById('qty-input');
+            let val = parseInt(input.value) + delta;
+            if (val < 1) val = 1;
+            input.value = val;
+        }
+
+        // 4. Thêm vào giỏ
+        function addToCartDetail(id) {
+            let cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const qty = parseInt(document.getElementById('qty-input').value);
+
+            const existing = cart.find(i => i.id === id);
+            if (existing) {
+                existing.quantity += qty;
+            } else {
+                cart.push({ ...currentBook, quantity: qty });
+            }
+
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+
+            // Hiện Modal
+            document.getElementById('successModal').style.display = 'block';
+        }
+
+        // 5. Yêu thích
+        function toggleWishlist(id) {
+            let w = JSON.parse(localStorage.getItem('wishlist')) || [];
+            const idx = w.findIndex(i => i.id === id);
+            const btn = document.getElementById('btn-wishlist');
+
+            if (idx !== -1) {
+                w.splice(idx, 1);
+                btn.classList.remove('active');
+                btn.innerHTML = '<i class="far fa-heart"></i>';
+                showToast("Đã xóa khỏi yêu thích");
+            } else {
+                w.push(currentBook);
+                btn.classList.add('active');
+                btn.innerHTML = '<i class="fas fa-heart"></i>';
+                showToast("Đã thêm vào yêu thích");
+            }
+            localStorage.setItem('wishlist', JSON.stringify(w));
+        }
+
+        function checkWishlistStatus(id) {
+            const w = JSON.parse(localStorage.getItem('wishlist')) || [];
+            if (w.some(i => i.id === id)) {
+                const btn = document.getElementById('btn-wishlist');
+                btn.classList.add('active');
+                btn.innerHTML = '<i class="fas fa-heart"></i>';
+            }
+        }
+
+        function updateCartCount() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const count = cart.reduce((sum, i) => sum + i.quantity, 0);
+            document.getElementById('cart-count').innerText = count;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            document.getElementById('toast-msg').innerText = msg;
+            t.className = "show";
+            setTimeout(() => t.className = t.className.replace("show", ""), 3000);
+        }
+
+        window.onclick = function(e) {
+            if (e.target == document.getElementById('successModal')) {
+                document.getElementById('successModal').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

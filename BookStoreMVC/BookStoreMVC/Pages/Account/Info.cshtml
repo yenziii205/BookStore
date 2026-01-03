@@ -1,0 +1,23 @@
+@page
+@model BookStoreMVC.Pages.Account.InfoModel
+@{
+    ViewData["Title"] = "Thông tin tài kho?n";
+}
+
+<h2>Thông tin tài kho?n</h2>
+@if (Model.Username == null)
+{
+    <div class="alert alert-warning">B?n ch?a ??ng nh?p.</div>
+}
+else
+{
+    <ul class="list-group">
+        <li class="list-group-item"><strong>Tên ??ng nh?p:</strong> @Model.Username</li>
+        <li class="list-group-item"><strong>H? tên:</strong> @Model.FullName</li>
+        <li class="list-group-item"><strong>Quy?n:</strong> @Model.Role</li>
+    </ul>
+}
+
+<a class="dropdown-item" asp-page="/Account/Info">
+    <i class="fa fa-user"></i> Thông tin tài kho?n
+</a>

@@ -1,0 +1,261 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập | BookStore</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --dark: #0f172a;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--bg);
+            display: flex;
+            height: 100vh;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            width: 900px;
+            max-width: 95%;
+            min-height: 550px;
+        }
+
+        .auth-left {
+            flex: 1;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .auth-right {
+            flex: 1;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 30px;
+            display: block;
+            text-decoration: none;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin: 0 0 10px;
+            color: var(--dark);
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+            .form-group i {
+                position: absolute;
+                left: 15px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #94a3b8;
+            }
+
+        .form-control {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+        }
+
+            .form-control:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 4px rgba(37,99,235,0.1);
+            }
+
+        .btn-auth {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+            .btn-auth:hover {
+                background: #1d4ed8;
+                transform: translateY(-2px);
+                box-shadow: 0 10px 20px rgba(37,99,235,0.3);
+            }
+
+        .divider {
+            margin: 30px 0;
+            text-align: center;
+            border-bottom: 1px solid #e2e8f0;
+            line-height: 0.1em;
+            color: #94a3b8;
+        }
+
+            .divider span {
+                background: #fff;
+                padding: 0 10px;
+            }
+
+        .social-login {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .btn-social {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 1px solid #e2e8f0;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+            color: var(--dark);
+            font-size: 1.2rem;
+        }
+
+            .btn-social:hover {
+                background: #f1f5f9;
+                transform: scale(1.1);
+            }
+
+        .illustration {
+            max-width: 80%;
+            margin-bottom: 30px;
+        }
+
+        .btn-switch {
+            padding: 10px 25px;
+            border: 2px solid white;
+            background: transparent;
+            color: white;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+            .btn-switch:hover {
+                background: white;
+                color: var(--primary);
+            }
+
+        @@media (max-width: 768px) {
+            .auth-container {
+                flex-direction: column;
+                width: 400px;
+            }
+
+            .auth-right {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-left">
+            <a href="/" class="brand"><i class="fas fa-book-open"></i> BookStore</a>
+            <h2>Chào mừng trở lại!</h2>
+            <p class="subtitle">Vui lòng đăng nhập để tiếp tục</p>
+
+            <form action="/Account/Login" method="post">
+
+                @if (ViewBag.Error != null)
+                {
+                    <div style="color: red; text-align: center; margin-bottom: 15px; font-weight: bold;">
+                        @ViewBag.Error
+                    </div>
+                }
+
+                <div class="form-group">
+                    <i class="far fa-user"></i>
+                    <input type="text" name="username" class="form-control" placeholder="Tên đăng nhập" required>
+                </div>
+                <div class="form-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" class="form-control" placeholder="Mật khẩu" required>
+                </div>
+
+                <button type="submit" class="btn-auth">ĐĂNG NHẬP</button>
+            </form>
+
+            <div class="divider"><span>Hoặc đăng nhập với</span></div>
+            <div class="social-login">
+                <button class="btn-social"><i class="fab fa-google" style="color:#db4437"></i></button>
+                <button class="btn-social"><i class="fab fa-facebook-f" style="color:#1877f2"></i></button>
+            </div>
+
+            <div style="text-align:center; margin-top:30px; display:none;" id="mobile-reg">
+                Chưa có tài khoản? <a href="/Account/Register" style="color:var(--primary); font-weight:700;">Đăng ký ngay</a>
+            </div>
+
+            <div style="text-align:center; margin-top:20px;">
+                <!-- Demo customer button posts to server to create session so Logout works -->
+                <form action="/Account/DemoLogin" method="post" style="display:inline;">
+                    <button type="submit" class="btn-auth" style="background:#10b981;border:none;">Khách hàng demo Sano</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="auth-right">
+            <h2>Chưa có tài khoản?</h2>
+            <p style="margin: 20px 0 30px; opacity: 0.9;">Đăng ký ngay để nhận ưu đãi thành viên và theo dõi đơn hàng dễ dàng hơn.</p>
+            <a href="/Account/Register" class="btn-switch">ĐĂNG KÝ NGAY</a>
+        </div>
+    </div>
+
+    <script>
+        // Remove localStorage-only demo handler; server-side demo login will set Session cookie
+
+        // Hiển thị link đăng ký trên mobile (khi cột phải bị ẩn)
+        if(window.innerWidth <= 768) document.getElementById('mobile-reg').style.display = 'block';
+    </script>
+</body>
+</html>

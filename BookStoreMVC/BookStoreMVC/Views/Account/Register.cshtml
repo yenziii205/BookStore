@@ -1,0 +1,173 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký Tài Khoản</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .register-container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 400px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #1e293b;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #475569;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+            .input-group i {
+                position: absolute;
+                left: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #94a3b8;
+            }
+
+            .input-group input {
+                width: 100%;
+                padding: 12px 12px 12px 40px; /* Chừa chỗ cho icon */
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                box-sizing: border-box;
+                font-size: 14px;
+                transition: 0.3s;
+                /* Quan trọng: Reset màu nền khi Autocomplete */
+                background-color: white !important;
+            }
+
+                .input-group input:focus {
+                    border-color: #2563eb;
+                    outline: none;
+                }
+
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+            .btn-register:hover {
+                background: #1d4ed8;
+            }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #ef4444;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .login-link {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+            .login-link a {
+                color: #2563eb;
+                text-decoration: none;
+                font-weight: 600;
+            }
+
+                .login-link a:hover {
+                    text-decoration: underline;
+                }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <h2>Đăng Ký Thành Viên</h2>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert-error"><i class="fas fa-exclamation-circle"></i> @ViewBag.Error</div>
+        }
+
+        <form action="/Account/Register" method="post" autocomplete="off">
+            <div class="form-group">
+                <label>Tên đăng nhập (*)</label>
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="username" required placeholder="Ví dụ: nguyenvanan" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Họ và tên</label>
+                <div class="input-group">
+                    <i class="fas fa-id-card"></i>
+                    <input type="text" name="fullname" placeholder="Nguyễn Văn An" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" name="email" placeholder="email@example.com" autocomplete="off">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Mật khẩu (*)</label>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" name="password" required placeholder="Nhập mật khẩu..." autocomplete="new-password">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-register">TẠO TÀI KHOẢN</button>
+        </form>
+
+        <div class="login-link">
+            Đã có tài khoản? <a href="/Account/Login">Đăng nhập ngay</a>
+        </div>
+    </div>
+</body>
+</html>

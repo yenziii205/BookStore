@@ -1,0 +1,81 @@
+﻿@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Thanh Toán</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f8fafc; display: flex; justify-content: center; padding: 40px; }
+        .checkout-container { display: flex; gap: 30px; width: 1000px; max-width: 100%; }
+        .box { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .left { flex: 1.5; }
+        .right { flex: 1; height: fit-content; }
+        h2 { margin-top: 0; color: #1e293b; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; color: #475569; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        .btn-order { width: 100%; padding: 15px; background: #10b981; color: white; border: none; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 20px; transition: 0.3s; }
+        .btn-order:hover { background: #059669; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; color: #334155; }
+        .total { font-size: 1.3rem; font-weight: 800; color: #2563eb; border-top: 2px dashed #e2e8f0; padding-top: 15px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+    <div class="checkout-container">
+        <div class="box left">
+            <h2><i class="fas fa-map-marker-alt"></i> Thông Tin Giao Hàng</h2>
+            <form id="checkout-form" onsubmit="handleOrder(event)">
+                <div class="form-group"><label>Họ và tên</label><input type="text" required placeholder="Nguyễn Văn A"></div>
+                <div class="form-group"><label>Số điện thoại</label><input type="text" required placeholder="098..."></div>
+                <div class="form-group"><label>Địa chỉ nhận hàng</label><input type="text" required placeholder="Số nhà, đường, phường, quận..."></div>
+                <div class="form-group">
+                    <label>Phương thức thanh toán</label>
+                    <select>
+                        <option>Thanh toán khi nhận hàng (COD)</option>
+                        <option>Chuyển khoản ngân hàng</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-order">XÁC NHẬN ĐẶT HÀNG</button>
+            </form>
+        </div>
+
+        <div class="box right">
+            <h2>Đơn hàng của bạn</h2>
+            <div id="order-items"></div>
+            <div class="summary-row total">
+                <span>Tổng thanh toán:</span>
+                <span id="final-total">0 ₫</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load cart
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let total = 0;
+        let itemsHtml = '';
+
+        cart.forEach(item => {
+            let t = item.price * item.quantity;
+            total += t;
+            itemsHtml += `
+                <div class="summary-row">
+                    <span>${item.title} (x${item.quantity})</span>
+                    <b>${t.toLocaleString('vi-VN')} ₫</b>
+                </div>
+            `;
+        });
+
+        document.getElementById('order-items').innerHTML = itemsHtml;
+        document.getElementById('final-total').innerText = total.toLocaleString('vi-VN') + ' ₫';
+
+        function handleOrder(e) {
+            e.preventDefault();
+            alert("Đặt hàng thành công! Cảm ơn bạn.");
+            localStorage.removeItem('cart'); // Xóa giỏ
+            window.location.href = "/"; // Về trang chủ
+        }
+    </script>
+</body>
+</html>

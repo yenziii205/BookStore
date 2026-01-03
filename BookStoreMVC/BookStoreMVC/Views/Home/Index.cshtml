@@ -1,0 +1,326 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@model List<BookStoreMVC.Models.Book>
+@{
+    Layout = null;
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
+    
+    // Lấy thông tin từ Session
+    var session = HttpContextAccessor.HttpContext?.Session;
+    var username = session?.GetString("Username");
+    var fullName = session?.GetString("FullName") ?? username;
+    var role = session?.GetString("Role");
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookStore | Thế Giới Sách</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* --- 1. CẤU TRÚC CHUNG --- */
+        :root { --primary: #2563eb; --primary-dark: #1e40af; --dark: #0f172a; --secondary: #64748b; --danger: #ef4444; --success: #10b981; --bg: #f8fafc; --radius: 12px; --shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        body { background: var(--bg); font-family: 'Segoe UI', sans-serif; margin: 0; color: var(--dark); line-height: 1.6; }
+        
+        /* --- 2. HEADER --- */
+        header { background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); padding: 15px 0; box-shadow: 0 1px 3px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 20px; overflow: visible !important; }
+        .logo { font-size: 1.8rem; font-weight: 800; color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 10px; }
+        .nav-actions { display: flex; align-items: center; gap: 20px; }
+        
+        .cart-btn { position: relative; cursor: pointer; font-size: 1.4rem; color: var(--secondary); transition: 0.3s; }
+        .cart-btn:hover { color: var(--primary); transform: scale(1.1); }
+        .cart-count { position: absolute; top: -5px; right: -8px; background: var(--danger); color: white; font-size: 0.75rem; padding: 2px 6px; border-radius: 50%; font-weight: bold; border: 2px solid white; }
+        .auth-btn { text-decoration: none; font-weight: 600; color: var(--primary); border: 2px solid var(--primary); padding: 6px 20px; border-radius: 30px; transition: 0.3s; }
+        .auth-btn:hover { background: var(--primary); color: white; }
+
+        /* USER DROPDOWN */
+        .user-dropdown { position: relative; display: inline-block; cursor: pointer; padding: 5px 0; }
+        .user-name { font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .dropdown-content { display: none; position: absolute; right: 0; top: 100%; background-color: white; min-width: 220px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border-radius: 8px; z-index: 9999; border: 1px solid #e2e8f0; padding: 5px 0; margin-top: 10px; }
+        .dropdown-content::before { content: ""; position: absolute; bottom: 100%; right: 15px; border-width: 8px; border-style: solid; border-color: transparent transparent white transparent; }
+        .dropdown-content a { color: var(--dark); padding: 12px 20px; text-decoration: none; display: flex; align-items: center; gap: 10px; font-size: 0.95rem; transition: 0.2s; }
+        .dropdown-content a:hover { background-color: #f1f5f9; color: var(--primary); }
+        .user-dropdown:hover .dropdown-content { display: block; animation: fadeIn 0.2s ease; }
+        
+        /* ĐÃ SỬA LỖI TẠI ĐÂY: @@keyframes */
+        @@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- 3. SLIDER --- */
+        .slider-container { position: relative; max-width: 100%; height: 400px; background: #000; overflow: hidden; }
+        .slide { position: absolute; width: 100%; height: 100%; opacity: 0; transition: opacity 1s; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: white; }
+        .slide.active { opacity: 1; }
+        .slide:nth-child(1) { background: linear-gradient(135deg, #2563eb, #1e40af); }
+        .slide:nth-child(2) { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+        .slide:nth-child(3) { background: linear-gradient(135deg, #059669, #047857); }
+        .slide h1 { font-size: 3.5rem; margin: 0 0 15px; font-weight: 800; text-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+
+        /* --- 4. CONTENT --- */
+        .main-content { max-width: 1200px; margin: 0 auto; padding: 40px 20px; }
+        .section-header { margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; }
+        .section-title { font-size: 1.8rem; color: var(--dark); font-weight: 800; border-left: 5px solid var(--primary); padding-left: 15px; margin: 0; }
+        
+        .filter-bar { background: white; padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow); display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px; }
+        .search-box { flex: 2; position: relative; min-width: 250px; }
+        .search-box input { width: 100%; padding: 12px 15px 12px 45px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+        .search-box i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+        .filter-select { flex: 1; min-width: 180px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; background: white; }
+
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px; }
+        .product-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); transition: 0.3s; position: relative; display: flex; flex-direction: column; }
+        .product-card:hover { transform: translateY(-8px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .product-img { width: 100%; height: 300px; object-fit: cover; border-bottom: 1px solid #f1f5f9; }
+        .product-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        .product-title { font-size: 1.1rem; margin: 0 0 5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .product-price { color: var(--danger); font-weight: 800; font-size: 1.3rem; margin-top: auto; display: flex; justify-content: space-between; align-items: center; }
+        
+        .btn-add { width: 45px; height: 45px; border-radius: 50%; background: var(--primary); color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; transition: 0.3s; }
+        .btn-add:hover { background: var(--primary-dark); transform: scale(1.1); }
+        .tag { position: absolute; top: 15px; left: 15px; background: rgba(0,0,0,0.7); color: white; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; z-index: 2; }
+        .btn-wishlist { position: absolute; top: 15px; right: 15px; width: 35px; height: 35px; border-radius: 50%; background: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #ccc; z-index: 2; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .btn-wishlist.active { color: var(--danger); }
+
+        /* Modal */
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); backdrop-filter: blur(5px); }
+        .modal-content { background-color: white; margin: 2vh auto; width: 95%; max-width: 1000px; height: 92vh; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; animation: zoomIn 0.3s; }
+        
+        /* ĐÃ SỬA LỖI TẠI ĐÂY: @@keyframes */
+        @@keyframes zoomIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .modal-header { padding: 20px 30px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { display: flex; flex: 1; overflow: hidden; }
+        .cart-left { flex: 1.4; padding: 30px; overflow-y: auto; border-right: 1px solid #eee; }
+        .cart-right { flex: 1.2; padding: 30px; background: #f8fafc; overflow-y: auto; }
+        .cart-item { display: flex; gap: 15px; margin-bottom: 20px; padding: 15px; border: 1px solid #eee; border-radius: 10px; align-items: center; background: white; }
+        .cart-item img { width: 60px; height: 90px; object-fit: cover; border-radius: 5px; }
+        
+        #toast { visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 8px; padding: 16px; position: fixed; z-index: 3000; left: 50%; bottom: 30px; transform: translateX(-50%); }
+        #toast.show { visibility: visible; opacity: 1; bottom: 50px; }
+        
+        /* ĐÃ SỬA LỖI TẠI ĐÂY: @@media */
+        @@media (max-width: 900px) { .modal-body { flex-direction: column; } .cart-left { border-right: none; height: 45%; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="navbar">
+            <a href="/" class="logo"><i class="fas fa-book-open"></i> BookStore</a>
+            <div class="nav-actions">
+                <div class="cart-btn" onclick="openWishlist()" style="margin-right: 10px;">
+                    <i class="far fa-heart"></i><span class="cart-count" id="wishlist-count">0</span>
+                </div>
+                <div class="cart-btn" onclick="openCart()">
+                    <i class="fas fa-shopping-bag"></i><span class="cart-count" id="cart-count">0</span>
+                </div>
+                
+                <div id="auth-area">
+                    @if (!string.IsNullOrEmpty(username))
+                    {
+                        <div class="user-dropdown">
+                            <span class="user-name">
+                                <i class="fas fa-user-circle" style="font-size:1.4rem"></i> @fullName <i class="fas fa-caret-down" style="font-size:0.8rem"></i>
+                            </span>
+                            <div class="dropdown-content">
+                                @if (role == "Admin") { <a href="/Admin/Index"><i class="fas fa-user-shield"></i> Trang Quản Trị</a> }
+                                <a href="/Account/Profile"><i class="fas fa-user"></i> Hồ sơ cá nhân</a>
+                                <a href="/Cart/Index"><i class="fas fa-shopping-cart"></i> Giỏ hàng chi tiết</a>
+                                <a href="/Account/Logout" style="color:#ef4444; border-top:1px solid #eee"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <a href="/Account/Login" class="auth-btn">Đăng nhập</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="slider-container">
+        <div class="slide active"><h1>Tri thức là sức mạnh</h1><p>Khám phá thế giới qua những trang sách</p></div>
+        <div class="slide"><h1>Sách mới tháng 12</h1><p>Cập nhật những đầu sách bán chạy nhất</p></div>
+        <div class="slide"><h1>Siêu Sale Cuối Năm</h1><p>Ưu đãi lên đến 50% cho thành viên mới</p></div>
+    </div>
+
+    <main class="main-content">
+        <div class="section-header">
+            <h2 class="section-title">Khám Phá Sách</h2>
+            <span id="result-count" style="color:var(--secondary); font-weight:600">Hiển thị @Model.Count kết quả</span>
+        </div>
+
+        <div class="filter-bar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="Nhập tên sách..." onkeyup="filterBooks()">
+            </div>
+            <select id="category-filter" class="filter-select" onchange="filterBooks()">
+                <option value="all">📚 Tất cả thể loại</option>
+                <option value="Kinh tế">Kinh tế</option>
+                <option value="Văn học">Văn học</option>
+                <option value="Kỹ năng">Kỹ năng</option>
+                <option value="Tâm lý">Tâm lý</option>
+                <option value="Công nghệ">Công nghệ</option>
+            </select>
+            <select id="price-filter" class="filter-select" onchange="filterBooks()">
+                <option value="all">💰 Mọi mức giá</option>
+                <option value="low">Dưới 100k</option>
+                <option value="mid">100k - 200k</option>
+                <option value="high">Trên 200k</option>
+            </select>
+        </div>
+
+        <div id="featured-books" class="grid-4"></div>
+        <div id="pagination" style="display:flex; justify-content:center; gap:8px; margin-top:60px"></div>
+    </main>
+
+    <footer style="background: #1e293b; color: white; padding: 40px 0; text-align: center; margin-top: 80px;">
+        <p>&copy; 2024 BookStore Project.</p>
+    </footer>
+
+    <div id="toast">Thông báo</div>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="margin:0"><i class="fas fa-shopping-cart" style="color:var(--primary)"></i> Giỏ hàng (Xem nhanh)</h3>
+                <span onclick="document.getElementById('cartModal').style.display='none'" style="cursor:pointer; font-size:1.8rem; color:#94a3b8">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="cart-left" id="cart-items-container"></div>
+                <div class="cart-right">
+                    <h4 style="margin-top:0;">Tổng cộng tạm tính</h4>
+                    <div style="font-size:1.5rem; font-weight:800; color:var(--danger); margin-bottom:20px" id="quick-total">0 ₫</div>
+                    <button onclick="window.location.href='/Cart/Index'" style="width:100%; padding:15px; background:var(--primary); color:white; border:none; border-radius:10px; font-weight:700; cursor:pointer;">XEM CHI TIẾT & THANH TOÁN</button>
+                    <button onclick="document.getElementById('cartModal').style.display='none'" style="width:100%; padding:10px; background:#e2e8f0; color:#475569; border:none; border-radius:10px; font-weight:600; cursor:pointer; margin-top:10px">MUA THÊM</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="wishlistModal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header"><h3 style="margin:0"><i class="fas fa-heart" style="color:var(--danger)"></i> Sách Yêu Thích</h3><span onclick="document.getElementById('wishlistModal').style.display='none'" style="cursor:pointer; font-size:1.8rem; color:#94a3b8">&times;</span></div>
+            <div class="modal-body" style="padding: 0;"><div id="wishlist-items-container" style="padding: 30px; width: 100%; overflow-y: auto;"></div></div>
+        </div>
+    </div>
+
+    <script>
+        var allBooks = @Json.Serialize(Model);
+        var filteredBooks = allBooks;
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let currentPage = 1; const itemsPerPage = 8;
+        
+        function formatMoney(amount) { return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount); }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartUI();
+            updateWishlistCount();
+            startSlider();
+            displayBooks();
+        });
+
+        function displayBooks() {
+            const container = document.getElementById('featured-books');
+            const count = document.getElementById('result-count');
+            const wl = JSON.parse(localStorage.getItem('wishlist')) || [];
+            
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const show = filteredBooks.slice(start, end);
+
+            if (!filteredBooks.length) {
+                container.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:50px;color:#94a3b8">Không tìm thấy sách.</div>';
+                count.innerText = "0 kết quả";
+                document.getElementById('pagination').innerHTML = "";
+                return;
+            }
+
+            count.innerText = `Hiển thị ${show.length}/${filteredBooks.length} kết quả`;
+            container.innerHTML = show.map(b => `
+            <div class="product-card">
+                <span class="tag">${b.category}</span>
+                <button class="btn-wishlist ${wl.some(i => i.id === b.id) ? 'active' : ''}" onclick="toggleWishlist(${b.id})"><i class="${wl.some(i => i.id === b.id) ? 'fas' : 'far'} fa-heart"></i></button>
+                <a href="/Home/Details/${b.id}" class="img-wrapper"><img src="${b.image}" class="product-img" onerror="this.src='https://via.placeholder.com/300x400?text=Book'"></a>
+                <div class="product-body">
+                    <h3 class="product-title"><a href="/Home/Details/${b.id}" style="text-decoration:none; color:inherit;">${b.title}</a></h3>
+                    <div style="color:#666; font-size:0.9rem">${b.author}</div>
+                    <div class="product-price">${formatMoney(b.price)} <button class="btn-add" onclick="addToCart(${b.id})"><i class="fas fa-plus"></i></button></div>
+                </div>
+            </div>`).join('');
+            renderPagination(Math.ceil(filteredBooks.length / itemsPerPage));
+        }
+
+        function filterBooks() {
+            const k = document.getElementById('search-input').value.toLowerCase();
+            const c = document.getElementById('category-filter').value;
+            const p = document.getElementById('price-filter').value;
+            filteredBooks = allBooks.filter(b => {
+                const t = (b.title || "").toLowerCase();
+                const a = (b.author || "").toLowerCase();
+                const n = t.includes(k) || a.includes(k);
+                const cat = c === 'all' || b.category === c;
+                let pr = true;
+                if (p === 'low') pr = b.price < 100000;
+                if (p === 'mid') pr = b.price >= 100000 && b.price <= 200000;
+                if (p === 'high') pr = b.price > 200000;
+                return n && cat && pr;
+            });
+            currentPage = 1; displayBooks();
+        }
+
+        function renderPagination(total) {
+            let h = '';
+            if (total > 1) {
+                for (let i = 1; i <= total; i++) h += `<button onclick="changePage(${i})" style="min-width:40px; height:40px; border:1px solid #ddd; background:${currentPage===i?'var(--primary)':'white'}; color:${currentPage===i?'white':'#333'}; border-radius:8px; cursor:pointer">${i}</button>`;
+            }
+            document.getElementById('pagination').innerHTML = h;
+        }
+        function changePage(p) { currentPage = p; displayBooks(); document.getElementById('featured-books').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+        function addToCart(id) {
+            const b = allBooks.find(x => x.id === id);
+            const c = cart.find(x => x.id === id);
+            if (c) c.quantity++; else cart.push({ ...b, quantity: 1 });
+            updateCartUI(); showToast("Đã thêm vào giỏ");
+        }
+        function updateCartUI() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            document.getElementById('cart-count').innerText = cart.reduce((s, i) => s + i.quantity, 0);
+            const el = document.getElementById('cart-items-container');
+            let sub = 0;
+            if (!cart.length) { el.innerHTML = '<div style="text-align:center;padding:30px;color:#999">Giỏ hàng trống</div>'; } 
+            else {
+                el.innerHTML = cart.map((i, idx) => {
+                    sub += i.price * i.quantity;
+                    return `<div class="cart-item"><img src="${i.image}" onerror="this.src='https://via.placeholder.com/60'"><div style="flex:1"><b>${i.title}</b><br><span style="color:red">${formatMoney(i.price)}</span></div><div>x${i.quantity} <i class="fas fa-trash" style="color:red;cursor:pointer" onclick="removeItem(${idx})"></i></div></div>`;
+                }).join('');
+            }
+            document.getElementById('quick-total').innerText = formatMoney(sub);
+        }
+        function removeItem(i) { cart.splice(i, 1); updateCartUI(); }
+        function openCart() { document.getElementById('cartModal').style.display = 'block'; updateCartUI(); }
+
+        function toggleWishlist(id) {
+            let w = JSON.parse(localStorage.getItem('wishlist')) || [];
+            let i = w.findIndex(x => x.id === id);
+            if (i !== -1) { w.splice(i, 1); showToast("Đã xóa yêu thích"); } else { w.push(allBooks.find(x => x.id === id)); showToast("Đã thích"); }
+            localStorage.setItem('wishlist', JSON.stringify(w)); displayBooks(); updateWishlistCount();
+        }
+        function updateWishlistCount() { document.getElementById('wishlist-count').innerText = (JSON.parse(localStorage.getItem('wishlist')) || []).length; }
+        function openWishlist() {
+            document.getElementById('wishlistModal').style.display = 'block';
+            const w = JSON.parse(localStorage.getItem('wishlist')) || [];
+            document.getElementById('wishlist-items-container').innerHTML = w.length ? w.map(i => `<div class="cart-item"><img src="${i.image}" style="width:50px"><b>${i.title}</b><button onclick="toggleWishlist(${i.id})" style="color:red;border:none;background:none"><i class="fas fa-trash"></i></button></div>`).join('') : '<p style="text-align:center">Chưa có sách yêu thích</p>';
+        }
+
+        function showToast(m) { const t = document.getElementById("toast"); t.innerText = m; t.className = "show"; setTimeout(() => t.className = "", 3000); }
+        function startSlider() { let i = 0; const s = document.querySelectorAll(".slide"); setInterval(() => { s.forEach(e => e.classList.remove("active")); i = (i + 1) % s.length; s[i].classList.add("active"); }, 5000); }
+        window.onclick = function (e) { if (e.target.classList.contains('modal')) e.target.style.display = 'none'; }
+    </script>
+</body>
+</html>
