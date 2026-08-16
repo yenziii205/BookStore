@@ -1,0 +1,2 @@
+Tôi đang học Git và GitHub.
+Đây là file dùng để thực hành commit.
